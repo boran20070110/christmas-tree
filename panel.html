@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>圣诞树管理面板</title>
+    <style>
+      :root {
+        --bg: #eef1f7;
+        --bg-2: #e3e8f2;
+        --card: #ffffff;
+        --card-2: #f7f8fb;
+        --ink: #101828;
+        --ink-2: #475467;
+        --ink-3: #7a8699;
+        --line: #d9dfe9;
+        --gold: #9a741f;
+        --gold-strong: #7d5e12;
+        --gold-bg: #fdf6df;
+        --pine: #14532d;
+        --pine-bg: #e9f5ec;
+        --night: #0c1a33;
+        --night-2: #13294f;
+        --accent: #b42318;
+        --accent-bg: #fef1f0;
+        --shadow: 0 10px 28px rgba(16, 35, 68, .10), 0 2px 6px rgba(16, 35, 68, .06);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #070d1d;
+          --bg-2: #0a1428;
+          --card: #101d38;
+          --card-2: #0d1830;
+          --ink: #f2f5fb;
+          --ink-2: #b9c4d8;
+          --ink-3: #8795b0;
+          --line: #24365a;
+          --gold: #e8c874;
+          --gold-strong: #f3d98b;
+          --gold-bg: #2a2410;
+          --pine: #7ed492;
+          --pine-bg: #122b1c;
+          --night: #0c1a33;
+          --night-2: #162c55;
+          --accent: #ff9a8f;
+          --accent-bg: #351714;
+          --shadow: 0 12px 30px rgba(0,0,0,.38);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        background:
+          radial-gradient(900px 420px at 85% -60px, rgba(232,200,116,.20), transparent 62%),
+          radial-gradient(700px 380px at -10% 120px, rgba(59,110,180,.16), transparent 60%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+        color: var(--ink);
+        min-height: 100vh;
+      }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 22px 16px 40px; }
+
+      /* ---------- 头部 ---------- */
+      .top {
+        background: linear-gradient(135deg, var(--night) 0%, var(--night-2) 100%);
+        color: #f4f7ff;
+        border-radius: 22px;
+        padding: 26px 22px 22px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .top::after {
+        content: "✦ ✦ ✦";
+        position: absolute; right: 18px; top: 14px;
+        color: rgba(232,200,116,.5); letter-spacing: 10px; font-size: 13px;
+      }
+      .top h1 {
+        margin: 0;
+        font-family: "Songti SC", "STSong", "SimSun", serif;
+        font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: .02em;
+      }
+      .top h1 .gold { color: #e8c874; }
+      .top p { margin: 10px 0 0; color: #c3d0e8; font-size: 15px; line-height: 1.6; max-width: 34em; }
+      .stats {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px;
+      }
+      .stat {
+        background: rgba(255,255,255,.07);
+        border: 1px solid rgba(255,255,255,.13);
+        border-radius: 14px; padding: 12px 14px;
+      }
+      .stat b { display: block; font-size: 24px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+      .stat b em { font-style: normal; font-size: 14px; color: #9db1d4; font-weight: 500; }
+      .stat span { display: block; margin-top: 4px; font-size: 12.5px; color: #9db1d4; }
+      .stat.hot b { color: #e8c874; }
+
+      /* ---------- 区块 ---------- */
+      .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 30px 2px 12px; }
+      .section-head h2 {
+        margin: 0; font-size: 19px; font-weight: 700; letter-spacing: .01em;
+        font-family: "Songti SC", "STSong", "SimSun", serif;
+      }
+      .section-head p { margin: 0; font-size: 13px; color: var(--ink-3); text-align: right; }
+
+      /* ---------- 树卡片 ---------- */
+      .tree {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 20px;
+        margin-bottom: 14px;
+      }
+      .tree-top { display: flex; align-items: flex-start; gap: 14px; }
+      .tree-emoji {
+        flex: 0 0 auto; width: 52px; height: 52px; border-radius: 14px;
+        display: grid; place-items: center; font-size: 28px;
+        background: var(--pine-bg);
+        border: 1px solid var(--line);
+      }
+      .tree-main { flex: 1; min-width: 0; }
+      .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+      .badge {
+        font-size: 11.5px; font-weight: 600; line-height: 1;
+        padding: 5px 8px; border-radius: 999px;
+      }
+      .badge-main { background: var(--gold-bg); color: var(--gold-strong); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+      .badge-live { background: var(--pine-bg); color: var(--pine); border: 1px solid color-mix(in srgb, var(--pine) 28%, transparent); }
+      .badge-num { background: var(--card-2); color: var(--ink-2); border: 1px solid var(--line); }
+      .tree h3 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; }
+      .tree .for { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-2); }
+
+      .urlbox {
+        margin-top: 14px;
+        display: flex; align-items: center; gap: 8px;
+        background: var(--card-2);
+        border: 1px dashed var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+      .urlbox .dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: #2f9e5f; box-shadow: 0 0 0 3px rgba(47,158,95,.18); }
+      .urlbox code {
+        flex: 1; min-width: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13.5px; color: var(--ink);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+
+      .meta {
+        margin: 14px 0 0; padding: 0; list-style: none;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px;
+      }
+      .meta li { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; display: flex; gap: 7px; }
+      .meta li::before { content: "·"; color: var(--gold); font-weight: 900; flex: 0 0 auto; }
+      .meta li b { color: var(--ink); font-weight: 600; }
+
+      .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+      .btn {
+        appearance: none; border: 0; cursor: pointer; text-decoration: none;
+        min-height: 48px; border-radius: 12px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        font-size: 15px; font-weight: 700; font-family: inherit;
+        padding: 10px 14px; text-align: center;
+        transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      }
+      .btn:active { transform: scale(.985); }
+      .btn-open { background: linear-gradient(135deg, #173a24, #1e5c38); color: #fff; }
+      .btn-open:hover { background: linear-gradient(135deg, #1c4630, #257348); }
+      .btn-copy { background: var(--card); color: var(--ink); border: 1.5px solid var(--line); }
+      .btn-copy:hover { border-color: var(--gold); color: var(--gold-strong); }
+      .btn-copy.done { background: var(--pine-bg); border-color: var(--pine); color: var(--pine); }
+      .btn svg { width: 17px; height: 17px; flex: 0 0 auto; }
+
+      /* ---------- 预留位 ---------- */
+      .reserve-note {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+      }
+      .reserve-note p { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--ink-2); }
+      .reserve-note p b { color: var(--ink); }
+      .reserve-note .date { color: var(--accent); font-weight: 700; }
+
+      .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .slot {
+        border: 1.5px dashed var(--line);
+        background: color-mix(in srgb, var(--card) 55%, transparent);
+        border-radius: 14px; padding: 14px;
+      }
+      .slot .no { font-size: 22px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; line-height: 1; }
+      .slot .addr { margin-top: 7px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--ink-3); word-break: break-all; line-height: 1.45; }
+      .slot .st { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); font-weight: 600; }
+      .slot.next { border-color: var(--gold); background: var(--gold-bg); }
+      .slot.next .no { color: var(--gold-strong); }
+      .slot.next .st { color: var(--gold-strong); }
+      .slot.next .addr { color: var(--ink-2); }
+
+      .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+      .step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+      .step i {
+        font-style: normal; display: grid; place-items: center;
+        width: 26px; height: 26px; border-radius: 50%;
+        background: var(--night); color: #e8c874; font-size: 13px; font-weight: 800; margin-bottom: 9px;
+      }
+      .step b { display: block; font-size: 14px; margin-bottom: 4px; }
+      .step span { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; display: block; }
+
+      .foot {
+        margin-top: 26px; padding: 14px 16px;
+        border: 1px solid var(--line); border-radius: 14px;
+        background: var(--card-2); color: var(--ink-2);
+        font-size: 13px; line-height: 1.7;
+      }
+      .foot b { color: var(--ink); }
+
+      /* ---------- 复制提示 ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom));
+        transform: translate(-50%, 16px);
+        background: #101828; color: #fff;
+        padding: 11px 18px; border-radius: 999px;
+        font-size: 14px; font-weight: 600;
+        box-shadow: 0 10px 30px rgba(0,0,0,.28);
+        opacity: 0; pointer-events: none;
+        transition: opacity .2s ease, transform .2s ease;
+        max-width: calc(100vw - 32px); text-align: center; z-index: 50;
+      }
+      @media (prefers-color-scheme: dark) { .toast { background: #e8c874; color: #231a02; } }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      @media (max-width: 640px) {
+        .wrap { padding: 14px 12px 34px; }
+        .top { padding: 22px 18px 18px; }
+        .top h1 { font-size: 26px; }
+        .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .stat { padding: 10px 11px; }
+        .stat b { font-size: 20px; }
+        .meta { grid-template-columns: 1fr; }
+        .slots { grid-template-columns: repeat(2, 1fr); }
+        .flow { grid-template-columns: 1fr 1fr; }
+        .section-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+        .section-head p { text-align: left; }
+        .actions { grid-template-columns: 1fr 1fr; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn, .toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- 头部总览 -->
+      <header class="top">
+        <h1>圣诞树<span class="gold">管理面板</span></h1>
+        <p>两个网站都在这儿了。点「打开看看」直接进树，点「复制网址」就能把链接发给别人，不用再翻聊天记录找。</p>
+        <div class="stats">
+          <div class="stat"><b>2 <em>/ 25</em></b><span>已用盒子（网站）</span></div>
+          <div class="stat hot"><b>23 <em>个</em></b><span>还剩，能接 23 单</span></div>
+          <div class="stat"><b>12月18日</b><span>正式开卖</span></div>
+        </div>
+      </header>
+
+      <!-- 现有网站 -->
+      <div class="section-head">
+        <h2>现在有的圣诞树</h2>
+        <p>共 2 棵 · 都已上线</p>
+      </div>
+
+      <!-- 主站 -->
+      <article class="tree">
+        <div class="tree-top">
+          <div class="tree-emoji" aria-hidden="true">🎄</div>
+          <div class="tree-main">
+            <div class="badges">
+              <span class="badge badge-main">主站 · 样板</span>
+              <span class="badge badge-live">● 已上线</span>
+              <span class="badge badge-num">盒子 1 / 25</span>
+            </div>
+            <h3>送给XXX的圣诞树</h3>
+            <p class="for">主网站，永远用这一个网址。拿给客户看效果、自己演示，都用它。</p>
+          </div>
+        </div>
+
+        <div class="urlbox">
+          <span class="dot" aria-hidden="true"></span>
+          <code>https://christmas-tree.deed.page</code>
+        </div>
+
+        <ul class="meta">
+          <li><span><b>8 张</b>照片已挂上树</span></li>
+          <li><span><b>Gemini 新版</b>：雪花 3000、更大更慢、混粉色</span></li>
+          <li><span>新邀请页：电影式推近开场</span></li>
+          <li><span>水印已去掉，照片颜色已修正</span></li>
+        </ul>
+
+        <div class="actions">
+          <a class="btn btn-open" href="https://christmas-tree.deed.page" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            打开看看
+          </a>
+          <button class="btn btn-copy" type="button" data-copy="https://christmas-tree.deed.page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="btn-label">复制网址</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 锐和瀚 -->
+      <article class="tree">
+        <div class="tree-top">
+          <div class="tree-emoji" aria-hidden="true">🎄</div>
+          <div class="tree-main">
+            <div class="badges">
+              <span class="badge badge-main">客户版 · 第一单</span>
+              <span class="badge badge-live">● 已上线</span>
+              <span class="badge badge-num">盒子 2 / 25</span>
+            </div>
+            <h3>送给锐和瀚的圣诞树</h3>
+            <p class="for">单独一个网址，只放锐和瀚的 3 张照片，发给他们看的就是这个链接。</p>
+          </div>
+        </div>
+
+        <div class="urlbox">
+          <span class="dot" aria-hidden="true"></span>
+          <code>https://christmas-tree-01.deed.page</code>
+        </div>
+
+        <ul class="meta">
+          <li><span><b>3 张</b>照片：喂羊驼 / 合影 / AZABUYA 店前</span></li>
+          <li><span><b>已换新版</b>：和主站一样的新样子</span></li>
+          <li><span>短句：与你看雪落 · 星光照归途</span></li>
+          <li><span>短句：冬夜有星光</span></li>
+        </ul>
+
+        <div class="actions">
+          <a class="btn btn-open" href="https://christmas-tree-01.deed.page" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            打开看看
+          </a>
+          <button class="btn btn-copy" type="button" data-copy="https://christmas-tree-01.deed.page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="btn-label">复制网址</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 预留：接定制 -->
+      <div class="section-head">
+        <h2>接下来接定制（预留位）</h2>
+        <p>一人一链 · 一单占一个盒子</p>
+      </div>
+
+      <div class="reserve-note">
+        <p><span class="date">12 月 18 日开卖。</span>每来一单，就新开一个编号站：客户发照片和收礼人名字 → 做进页面 → 用下面排好的下一个编号上线 → 回到这个面板点「复制网址」发给客户。下面先排好 <b>02 – 07</b> 六个位置，后面的按顺序往下排，一共还剩 <b>23 个</b>。</p>
+      </div>
+
+      <div class="slots" aria-label="预留的定制编号位">
+        <div class="slot next">
+          <div class="no">02</div>
+          <div class="addr">christmas-tree-02.deed.page</div>
+          <div class="st">← 下一单用这个</div>
+        </div>
+        <div class="slot">
+          <div class="no">03</div>
+          <div class="addr">christmas-tree-03.deed.page</div>
+          <div class="st">待接单 · 空位</div>
+        </div>
+        <div class="slot">
+          <div class="no">04</div>
+          <div class="addr">christmas-tree-04.deed.page</div>
+          <div class="st">待接单 · 空位</div>
+        </div>
+        <div class="slot">
+          <div class="no">05</div>
+          <div class="addr">christmas-tree-05.deed.page</div>
+          <div class="st">待接单 · 空位</div>
+        </div>
+        <div class="slot">
+          <div class="no">06</div>
+          <div class="addr">christmas-tree-06.deed.page</div>
+          <div class="st">待接单 · 空位</div>
+        </div>
+        <div class="slot">
+          <div class="no">07</div>
+          <div class="addr">christmas-tree-07.deed.page</div>
+          <div class="st">待接单 · 空位</div>
+        </div>
+      </div>
+
+      <div class="flow">
+        <div class="step"><i>1</i><b>客户发料</b><span>照片（8 张最好，最多 12 张）+ 收礼人名字</span></div>
+        <div class="step"><i>2</i><b>做进页面</b><span>标题改成「送给××的圣诞树」，照片挂上树</span></div>
+        <div class="step"><i>3</i><b>开新站上线</b><span>用下一个编号，如 christmas-tree-02</span></div>
+        <div class="step"><i>4</i><b>发链接交付</b><span>回这个面板复制网址，发给客户转交收礼人</span></div>
+      </div>
+
+      <div class="foot">
+        <b>备忘：</b>改网站的钥匙（deed.page token）已备份在你电脑 <b>D:\圣诞树配置\D的配置token.txt</b>，丢了从那儿找。主站改多少次都不占新盒子，只有新开一个网址才占一个。
+      </div>
+
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">已复制</div>
+
+    <script>
+      (function () {
+        var toast = document.getElementById('toast');
+        var timer = null;
+
+        function showToast(text) {
+          toast.textContent = text;
+          toast.classList.add('show');
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+        }
+
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          return ok;
+        }
+
+        function markDone(btn) {
+          var label = btn.querySelector('.btn-label');
+          var old = label ? label.textContent : '';
+          btn.classList.add('done');
+          if (label) label.textContent = '已复制 ✓';
+          setTimeout(function () {
+            btn.classList.remove('done');
+            if (label) label.textContent = old;
+          }, 2200);
+        }
+
+        var buttons = document.querySelectorAll('[data-copy]');
+        for (var i = 0; i < buttons.length; i++) {
+          (function (btn) {
+            btn.addEventListener('click', function () {
+              var url = btn.getAttribute('data-copy');
+              function done() { markDone(btn); showToast('网址已复制：' + url); }
+              function fail() { showToast('自动复制没成，长按网址手动复制'); }
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(done, function () {
+                  if (fallbackCopy(url)) done(); else fail();
+                });
+              } else {
+                if (fallbackCopy(url)) done(); else fail();
+              }
+            });
+          })(buttons[i]);
+        }
+      })();
+    </script>
+  </body>
+</html>
